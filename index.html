@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>하루키트 (harukit) — 생활·반려 계산기 &amp; 비교 도구 모음</title>
+<meta name="description" content="강아지 하루 사료량 계산기부터 반려동물·생활·살림·셀러를 위한 무료 웹 계산기와 비교 도구를 한곳에 모은 하루키트(harukit)입니다.">
+<meta property="og:title" content="하루키트 (harukit) — 생활·반려 계산기 모음">
+<meta property="og:description" content="반려동물·생활·살림·셀러를 위한 가볍고 정확한 무료 계산기·비교 도구 모음.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F1F3F5;
+    --line: #E5E7EB;
+    --text: #111214;
+    --quiet: #5F6672;
+    --faint: #8E95A0;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --green: #15803D;
+    --green-soft: rgb(21 128 61 / .10);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .08);
+      --line: rgb(255 255 255 / .09);
+      --text: #F4F5F7;
+      --quiet: #B0B5C0;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --green: #4ADE80;
+      --green-soft: rgb(74 222 128 / .14);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--ground); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+    word-break: keep-all; overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 28px 18px 64px;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    margin-bottom: 24px;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    text-decoration: none; color: inherit;
+  }
+  .logo-mark {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--key); color: var(--on-key);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 16px; letter-spacing: -0.04em;
+    flex-shrink: 0;
+  }
+  .logo-text strong { display: block; font-size: 18px; letter-spacing: -0.02em; line-height: 1.15; }
+  .logo-text span { display: block; font-size: 12px; color: var(--quiet); }
+  .hero {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 22px 20px;
+    margin-bottom: 18px;
+  }
+  .hero h1 {
+    margin: 0 0 8px;
+    font-size: 22px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.3;
+  }
+  .hero p {
+    margin: 0; font-size: 14px; color: var(--quiet); line-height: 1.55;
+  }
+  .cat-bar {
+    display: flex; gap: 6px; overflow-x: auto;
+    padding: 2px 0 14px; scrollbar-width: none;
+  }
+  .cat-bar::-webkit-scrollbar { display: none; }
+  .cat-pill {
+    appearance: none; border: 1px solid var(--line);
+    background: var(--card); color: var(--quiet);
+    font-family: inherit; font-size: 13px; font-weight: 600;
+    padding: 9px 15px; border-radius: 999px;
+    white-space: nowrap; cursor: pointer; min-height: 38px;
+    transition: background 120ms ease-out, color 120ms ease-out;
+  }
+  .cat-pill.active {
+    background: var(--key); color: var(--on-key); border-color: var(--key);
+  }
+  .cat-section { margin-bottom: 20px; }
+  .cat-section[hidden] { display: none; }
+  .cat-heading {
+    margin: 0 0 10px; font-size: 13px; font-weight: 700; color: var(--quiet);
+  }
+  .tool-list {
+    display: grid; grid-template-columns: 1fr; gap: 10px;
+  }
+  @media (min-width: 620px) {
+    .tool-list { grid-template-columns: 1fr 1fr; }
+  }
+  .tool-card {
+    display: flex; align-items: flex-start; gap: 14px;
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 16px; padding: 16px;
+    text-decoration: none; color: inherit;
+    transition: transform 120ms ease-out, border-color 120ms ease-out;
+  }
+  a.tool-card:hover { border-color: var(--faint); transform: translateY(-1px); }
+  .tool-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: var(--fill);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 21px; flex-shrink: 0;
+  }
+  .tool-meta { min-width: 0; flex: 1; }
+  .tool-title {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    font-size: 15px; font-weight: 700; letter-spacing: -0.015em;
+    margin-bottom: 4px;
+  }
+  .pill {
+    font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 999px;
+  }
+  .pill.live { background: var(--green-soft); color: var(--green); }
+  .pill.soon { background: var(--fill); color: var(--quiet); }
+  .tool-desc { font-size: 13px; color: var(--quiet); line-height: 1.45; }
+  footer {
+    margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--line);
+    font-size: 12px; color: var(--faint); line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="logo" href="./">
+      <div class="logo-mark">hk</div>
+      <div class="logo-text">
+        <strong>하루키트 harukit</strong>
+        <span>생활·반려 계산기 &amp; 비교 도구</span>
+      </div>
+    </a>
+  </header>
+
+  <section class="hero">
+    <h1>일상에서 바로 쓰는 가벼운 계산기 모음</h1>
+    <p>회원가입이나 앱 설치 없이 바로 계산하고 비교해 보세요. 반려동물 케어부터 살림·전기세, 셀러 마진 계산까지 하나씩 채워 갑니다.</p>
+  </section>
+
+  <div class="cat-bar" id="cat-bar" role="tablist" aria-label="주제 카테고리">
+    <button type="button" class="cat-pill active" data-cat="all">전체 (5)</button>
+    <button type="button" class="cat-pill" data-cat="pet">반려동물 (3)</button>
+    <button type="button" class="cat-pill" data-cat="living">생활·살림 (1)</button>
+    <button type="button" class="cat-pill" data-cat="seller">셀러·부업 (1)</button>
+  </div>
+
+  <div class="cat-section" data-cat-section="pet">
+    <h2 class="cat-heading">반려동물</h2>
+    <div class="tool-list">
+      <a class="tool-card" href="./tools/dog-food-calculator/">
+        <div class="tool-icon">🐶</div>
+        <div class="tool-meta">
+          <div class="tool-title">강아지 하루 사료량 계산기 <span class="pill live">사용 가능</span></div>
+          <div class="tool-desc">체중·나이·중성화·활동량·사료 칼로리 기준 하루 권장 급여량(g)과 간식 상한 계산</div>
+        </div>
+      </a>
+      <div class="tool-card" aria-disabled="true">
+        <div class="tool-icon">🐾</div>
+        <div class="tool-meta">
+          <div class="tool-title">강아지·고양이 나이 환산기 <span class="pill soon">준비 중</span></div>
+          <div class="tool-desc">사람 나이 환산과 연령별 건강·영양 체크리스트</div>
+        </div>
+      </div>
+      <div class="tool-card" aria-disabled="true">
+        <div class="tool-icon">💧</div>
+        <div class="tool-meta">
+          <div class="tool-title">반려동물 하루 물 권장량 계산기 <span class="pill soon">준비 중</span></div>
+          <div class="tool-desc">체중·습식/건식 급여 비율 기준 하루 음수량 계산</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cat-section" data-cat-section="living">
+    <h2 class="cat-heading">생활·살림</h2>
+    <div class="tool-list">
+      <div class="tool-card" aria-disabled="true">
+        <div class="tool-icon">⚡</div>
+        <div class="tool-meta">
+          <div class="tool-title">빨래·난방·제습 전기세 계산기 <span class="pill soon">준비 중</span></div>
+          <div class="tool-desc">소비전력과 하루 사용 시간으로 월 예상 전기요금 비교</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cat-section" data-cat-section="seller">
+    <h2 class="cat-heading">셀러·부업</h2>
+    <div class="tool-list">
+      <div class="tool-card" aria-disabled="true">
+        <div class="tool-icon">💰</div>
+        <div class="tool-meta">
+          <div class="tool-title">쿠팡·스마트스토어 마진 계산기 <span class="pill soon">준비 중</span></div>
+          <div class="tool-desc">판매 수수료·배송비·부가세를 뺀 실제 순수익 계산</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    © 2026 harukit (하루키트). 일부 추천 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.
+  </footer>
+</div>
+
+<script>
+(function () {
+  var pills = document.querySelectorAll('#cat-bar .cat-pill');
+  var sections = document.querySelectorAll('[data-cat-section]');
+  pills.forEach(function (pill) {
+    pill.addEventListener('click', function () {
+      var cat = pill.getAttribute('data-cat');
+      pills.forEach(function (p) { p.classList.toggle('active', p === pill); });
+      sections.forEach(function (sec) {
+        var sc = sec.getAttribute('data-cat-section');
+        sec.hidden = !(cat === 'all' || cat === sc);
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

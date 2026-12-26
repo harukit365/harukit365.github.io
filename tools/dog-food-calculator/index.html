@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>강아지 하루 사료량 계산기 — 하루키트 (harukit)</title>
+<meta name="description" content="강아지 체중, 나이, 중성화 여부, 활동량, 사료 칼로리(kcal/kg)를 입력하면 수의학 표준 RER/DER 공식으로 하루 권장 사료량(g)과 간식 상한을 바로 계산해 드립니다.">
+<meta property="og:title" content="강아지 하루 사료량 계산기 — 하루키트">
+<meta property="og:description" content="체중·나이·활동량·사료 칼로리 기준 하루 급여량(g), 1회량, 간식 상한(10%)을 3초 만에 계산해 보세요.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F1F3F5;
+    --line: #E5E7EB;
+    --text: #111214;
+    --quiet: #5F6672;
+    --faint: #8E95A0;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --green: #15803D;
+    --amber: #B45309;
+    --green-soft: rgb(21 128 61 / .10);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .08);
+      --line: rgb(255 255 255 / .09);
+      --text: #F4F5F7;
+      --quiet: #B0B5C0;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --green: #4ADE80;
+      --amber: #FBBF24;
+      --green-soft: rgb(74 222 128 / .14);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--ground); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all; overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap {
+    max-width: 780px; margin: 0 auto;
+    padding: 20px 16px 56px;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 16px;
+  }
+  .back {
+    display: inline-flex; align-items: center; gap: 6px;
+    text-decoration: none; color: var(--quiet);
+    font-size: 13px; font-weight: 600;
+    padding: 8px 10px; border-radius: 10px;
+    background: var(--card); border: 1px solid var(--line);
+  }
+  .brand-mini { font-size: 13px; font-weight: 700; color: var(--faint); }
+  h1 {
+    margin: 0 0 6px; font-size: 22px; font-weight: 800; letter-spacing: -0.025em;
+  }
+  .subtitle {
+    margin: 0 0 18px; font-size: 14px; color: var(--quiet); line-height: 1.5;
+  }
+  .grid {
+    display: grid; grid-template-columns: 1fr; gap: 14px;
+  }
+  @media (min-width: 680px) {
+    .grid { grid-template-columns: 1.05fr 0.95fr; align-items: start; }
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 18px; padding: 18px; margin-bottom: 12px;
+  }
+  .card:last-child { margin-bottom: 0; }
+  .section-title {
+    margin: 0 0 14px; font-size: 15px; font-weight: 700; letter-spacing: -0.015em;
+  }
+  .field { margin-bottom: 16px; }
+  .field:last-child { margin-bottom: 0; }
+  .field-head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+    margin-bottom: 8px;
+  }
+  .field-head label { font-size: 14px; font-weight: 600; }
+  .hint { font-size: 12px; color: var(--quiet); }
+  .num-row {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .step-btn {
+    width: 44px; height: 44px; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--fill); color: var(--text);
+    font-size: 20px; font-weight: 600; cursor: pointer; flex-shrink: 0;
+  }
+  .step-btn:active { transform: scale(.96); }
+  .num-input-wrap {
+    flex: 1; display: flex; align-items: center; gap: 6px;
+    background: var(--fill); border-radius: 12px; padding: 0 12px; height: 44px;
+  }
+  .num-input-wrap input {
+    width: 100%; border: 0; background: transparent; color: var(--text);
+    font-family: inherit; font-size: 16px; font-weight: 700; outline: none; min-width: 0;
+  }
+  .num-input-wrap span { font-size: 13px; color: var(--quiet); white-space: nowrap; }
+  .chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .chips.two { grid-template-columns: repeat(2, 1fr); }
+  .chip {
+    appearance: none; border: 1px solid var(--line);
+    background: var(--fill); color: var(--text);
+    font-family: inherit; font-size: 13px; font-weight: 600;
+    min-height: 48px; padding: 8px 6px; border-radius: 12px;
+    cursor: pointer; text-align: center; line-height: 1.25;
+  }
+  .chip small { display: block; font-size: 10px; font-weight: 500; color: var(--quiet); margin-top: 2px; }
+  .chip.active { background: var(--key); color: var(--on-key); border-color: var(--key); }
+  .chip.active small { color: var(--on-key); opacity: 0.8; }
+  .kcal-help { font-size: 12px; color: var(--quiet); line-height: 1.5; margin: 8px 0 0; }
+  .kcal-presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .kcal-preset {
+    appearance: none; border: 1px solid var(--line);
+    background: var(--fill); color: var(--text);
+    font-family: inherit; font-size: 11px; font-weight: 600;
+    padding: 6px 10px; border-radius: 999px; cursor: pointer; min-height: 32px;
+  }
+  .kcal-preset.active { background: var(--key); color: var(--on-key); border-color: var(--key); }
+
+  .hero {
+    background: var(--key); color: var(--on-key);
+    border-radius: 18px; padding: 20px; margin-bottom: 12px;
+  }
+  .hero-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .hero-label { font-size: 13px; opacity: 0.8; font-weight: 600; }
+  .hero-badge { font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 999px; background: rgb(255 255 255 / .14); }
+  @media (prefers-color-scheme: dark) {
+    .hero-badge { background: rgb(0 0 0 / .14); }
+  }
+  .hero-main { display: flex; align-items: baseline; gap: 4px; flex-wrap: wrap; margin-bottom: 16px; }
+  .hero-num { font-size: 48px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+  .hero-unit { font-size: 20px; font-weight: 700; opacity: 0.85; }
+  .hero-sub { font-size: 13px; opacity: 0.78; margin-left: auto; }
+  .hero-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    padding-top: 14px; border-top: 1px solid rgb(128 128 128 / .25);
+  }
+  .hero-stat .k { font-size: 11px; opacity: 0.75; margin-bottom: 3px; }
+  .hero-stat .v { font-size: 14px; font-weight: 700; }
+
+  .rec-list { display: flex; flex-direction: column; gap: 8px; }
+  .rec-item {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--fill); border-radius: 14px; padding: 13px 14px;
+    text-decoration: none; color: inherit;
+    transition: transform 120ms ease-out;
+  }
+  .rec-item:active { transform: scale(.99); }
+  .rec-icon {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: var(--card); display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .rec-meta { min-width: 0; flex: 1; }
+  .rec-title { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+  .rec-desc { font-size: 12px; color: var(--quiet); line-height: 1.35; }
+  .rec-arrow { font-size: 14px; color: var(--quiet); font-weight: 700; flex-shrink: 0; }
+  .disclosure { font-size: 11px; color: var(--faint); line-height: 1.5; margin: 12px 0 0; }
+  .note { font-size: 13px; color: var(--quiet); line-height: 1.55; margin: 0; }
+  .guide h2 { margin: 0 0 10px; font-size: 17px; font-weight: 700; }
+  .guide h3 { margin: 14px 0 6px; font-size: 14px; font-weight: 700; }
+  .guide p { margin: 0 0 8px; font-size: 14px; color: var(--quiet); line-height: 1.65; }
+  footer {
+    margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line);
+    font-size: 12px; color: var(--faint); line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="../../">← 하루키트 홈</a>
+    <span class="brand-mini">harukit</span>
+  </header>
+
+  <h1>강아지 하루 사료량 계산기</h1>
+  <p class="subtitle">우리 강아지 체중·나이·중성화 여부·활동량과 사료 칼로리를 넣으면 하루 권장 급여량(g)을 수의학 표준 공식으로 바로 계산해 드려요.</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2 class="section-title">우리 강아지 정보</h2>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="weight">체중</label>
+          <span class="hint" id="weight-tier">소형견</span>
+        </div>
+        <div class="num-row">
+          <button class="step-btn" type="button" id="w-minus" aria-label="체중 줄이기">−</button>
+          <div class="num-input-wrap">
+            <input id="weight" type="number" inputmode="decimal" min="0.5" max="80" step="0.1" value="5.0">
+            <span>kg</span>
+          </div>
+          <button class="step-btn" type="button" id="w-plus" aria-label="체중 늘리기">+</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><label>나이 단계</label></div>
+        <div class="chips" id="age-group">
+          <button type="button" class="chip" data-val="puppy">퍼피<small>1세 미만</small></button>
+          <button type="button" class="chip active" data-val="adult">성견<small>1~7세</small></button>
+          <button type="button" class="chip" data-val="senior">노령견<small>7세 이상</small></button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><label>중성화 여부</label></div>
+        <div class="chips two" id="neuter-group">
+          <button type="button" class="chip active" data-val="yes">했어요</button>
+          <button type="button" class="chip" data-val="no">안 했어요</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><label>활동량</label></div>
+        <div class="chips" id="act-group">
+          <button type="button" class="chip" data-val="low">적음<small>실내 위주</small></button>
+          <button type="button" class="chip active" data-val="mid">보통<small>산책 30~60분</small></button>
+          <button type="button" class="chip" data-val="high">많음<small>1시간+</small></button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="kcal">사료 칼로리</label>
+          <span class="hint">기본 3,600 kcal/kg</span>
+        </div>
+        <div class="num-row">
+          <button class="step-btn" type="button" id="k-minus" aria-label="칼로리 줄이기">−</button>
+          <div class="num-input-wrap">
+            <input id="kcal" type="number" inputmode="numeric" min="2000" max="5500" step="1" value="3600">
+            <span>kcal/kg</span>
+          </div>
+          <button class="step-btn" type="button" id="k-plus" aria-label="칼로리 늘리기">+</button>
+        </div>
+        <p class="kcal-help">봉지 뒷면 영양성분(ME) 기준이에요. <strong>100g당 360kcal</strong>로 적혀 있으면 ×10 해서 <strong>3600</strong>을 입력하세요.</p>
+        <div class="kcal-presets" id="kcal-presets">
+          <button type="button" class="kcal-preset" data-kcal="3200">다이어트 3,200</button>
+          <button type="button" class="kcal-preset active" data-kcal="3600">일반 3,600</button>
+          <button type="button" class="kcal-preset" data-kcal="4000">퍼피·고열량 4,000</button>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="hero">
+        <div class="hero-top">
+          <span class="hero-label">하루 권장 사료량</span>
+          <span class="hero-badge" id="factor-badge">DER ×1.6</span>
+        </div>
+        <div class="hero-main">
+          <span class="hero-num" id="res-grams">104</span>
+          <span class="hero-unit">g</span>
+          <span class="hero-sub" id="res-kcal">하루 376 kcal</span>
+        </div>
+        <div class="hero-grid">
+          <div class="hero-stat"><div class="k">급여 횟수</div><div class="v" id="res-meals">하루 2회</div></div>
+          <div class="hero-stat"><div class="k">1회 급여량</div><div class="v" id="res-per-meal">52g</div></div>
+          <div class="hero-stat"><div class="k">간식 상한(10%)</div><div class="v" id="res-treat">38 kcal</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title" id="rec-heading">성견 · 보통 활동 맞춤 추천</h2>
+        <div class="rec-list" id="rec-list"></div>
+        <p class="disclosure">
+          이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+        </p>
+      </div>
+
+      <div class="card">
+        <p class="note">
+          <strong>계산 공식</strong> 수의학 표준 휴식기 에너지 요구량 RER = 70 × (체중kg)<sup>0.75</sup> × 활동계수(DER). 임신·수유·질환·처방식 급여 중인 아이는 수의사 상담을 권장해요.
+        </p>
+        <p class="note" style="margin-top: 8px;">
+          <strong>간식 상한 10%란?</strong> 하루 필요 칼로리의 90%는 균형 잡힌 사료로 채우고, 간식은 10% 이내로만 주라는 권장 기준이에요. 간식을 많이 주면 살이 찌거나 영양 균형이 깨질 수 있어요(예: 38kcal는 작은 저키·껌 1~2개 정도).
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <article class="card guide" style="margin-top: 14px;">
+    <h2>강아지 사료량 계산, 꼭 알아둘 3가지</h2>
+    <h3>1. 종이컵 대신 1g 단위 저울로 재는 게 정확해요</h3>
+    <p>같은 사료라도 알갱이 크기와 밀도가 달라서 종이컵 눈금만 보면 15~25g까지 쉽게 차이 납니다. 소형견일수록 하루 몇 g 차이가 체중에 크게 영향을 주므로 주방용 디지털 저울로 한 번만 재 두는 게 좋습니다.</p>
+    <h3>2. 사료 봉지의 kcal/kg와 kcal/100g을 구분하세요</h3>
+    <p>사료 뒷면 영양성분표(대사에너지 ME)에는 보통 <code>kcal/kg</code>(예: 3,600~4,100)으로 표시되지만, 일부 제품은 <code>100g당 kcal</code>로 적혀 있습니다. 100g당 380kcal라면 10을 곱해 3,800을 입력하면 됩니다.</p>
+    <h3>3. 계산값은 출발점, 체형(BCS)을 보고 조절하세요</h3>
+    <p>같은 체중이라도 활동량과 기초대사량이 다르기 때문에 2주 정도 급여한 뒤 갈비뼈가 살짝 만져지는지, 위에서 봤을 때 허리선이 보이는지 확인하면서 ±10% 범위에서 조절하는 것이 가장 안전합니다.</p>
+  </article>
+
+  <footer>
+    © 2026 harukit (하루키트) · 참고용 계산 도구이며 수의학적 진단을 대체하지 않습니다.
+  </footer>
+</div>
+
+<script>
+(function () {
+  var LINKS = {
+    puppyFeed: 'https://link.coupang.com/a/jM516jo232',
+    adultFeed: 'https://link.coupang.com/a/jM54eZDmw0',
+    seniorFeed: 'https://link.coupang.com/a/jM56mHCjDM',
+    scale: 'https://link.coupang.com/a/jM58jnrHW0',
+    feeder: 'https://link.coupang.com/a/jM6atYXPm8'
+  };
+
+  var state = { weight: 5.0, age: 'adult', neuter: 'yes', act: 'mid', kcal: 3600 };
+  try {
+    var sw = parseFloat(localStorage.getItem('hk_df_weight'));
+    if (!isNaN(sw) && sw >= 0.5 && sw <= 80) state.weight = sw;
+    var sa = localStorage.getItem('hk_df_age');
+    if (sa === 'puppy' || sa === 'adult' || sa === 'senior') state.age = sa;
+    var sn = localStorage.getItem('hk_df_neuter');
+    if (sn === 'yes' || sn === 'no') state.neuter = sn;
+    var sac = localStorage.getItem('hk_df_act');
+    if (sac === 'low' || sac === 'mid' || sac === 'high') state.act = sac;
+    var sk = parseInt(localStorage.getItem('hk_df_kcal'), 10);
+    if (!isNaN(sk) && sk >= 2000 && sk <= 5500) state.kcal = sk;
+  } catch (e) {}
+
+  function save(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
+  function getFactor() {
+    if (state.age === 'puppy') return state.act === 'high' ? 2.5 : state.act === 'low' ? 2.0 : 2.2;
+    if (state.age === 'senior') {
+      var bs = state.neuter === 'yes' ? 1.2 : 1.4;
+      return state.act === 'low' ? 1.1 : state.act === 'high' ? bs + 0.2 : bs;
+    }
+    if (state.act === 'low') return state.neuter === 'yes' ? 1.3 : 1.5;
+    if (state.act === 'high') return state.neuter === 'yes' ? 2.0 : 2.2;
+    return state.neuter === 'yes' ? 1.6 : 1.8;
+  }
+  function tierLabel(w) { return w < 5 ? '초소형견' : w < 10 ? '소형견' : w < 25 ? '중형견' : '대형견'; }
+  function ageLabel(a) { return a === 'puppy' ? '퍼피' : a === 'senior' ? '노령견' : '성견'; }
+  function actLabel(a) { return a === 'low' ? '적은 활동' : a === 'high' ? '많은 활동' : '보통 활동'; }
+
+  function renderRecs(grams) {
+    var tier = tierLabel(state.weight);
+    var feedUrl = state.age === 'puppy' ? LINKS.puppyFeed : state.age === 'senior' ? LINKS.seniorFeed : LINKS.adultFeed;
+    var feedTitle = state.age === 'puppy' ? '퍼피 성장기 ' + tier + ' 사료' : state.age === 'senior' ? '노령견 관절·저칼로리 사료' : '성견 ' + tier + ' 맞춤 사료';
+    var feedDesc = state.age === 'puppy' ? '고단백·소화 잘되는 소립자 퍼피 사료' : state.age === 'senior' ? '7세 이상 ' + tier + ' 맞춤 시니어 사료' : '연령·체중에 맞는 저자극 건사료 보기';
+    var items = [
+      { icon: '🥣', title: feedTitle, desc: feedDesc, url: feedUrl },
+      { icon: '⚖️', title: '1g 단위 사료 디지털 저울', desc: '하루 ' + grams + 'g 정확하게 계량하기', url: LINKS.scale },
+      { icon: '⏰', title: '정량 자동 급식기', desc: '외출할 때도 규칙적으로 나눠 급여', url: LINKS.feeder }
+    ];
+    var html = items.map(function (it) {
+      var ready = it.url && it.url.indexOf('https://') === 0;
+      if (ready) {
+        return '<a class="rec-item" href="' + it.url + '" target="_blank" rel="noopener sponsored nofollow">' +
+          '<div class="rec-icon">' + it.icon + '</div>' +
+          '<div class="rec-meta"><div class="rec-title">' + it.title + '</div><div class="rec-desc">' + it.desc + '</div></div>' +
+          '<div class="rec-arrow">→</div></a>';
+      }
+      return '<div class="rec-item" style="opacity:.75">' +
+        '<div class="rec-icon">' + it.icon + '</div>' +
+        '<div class="rec-meta"><div class="rec-title">' + it.title + '</div><div class="rec-desc">' + it.desc + ' (링크 연결 중)</div></div>' +
+        '</div>';
+    }).join('');
+    document.getElementById('rec-list').innerHTML = html;
+  }
+
+  function syncPresets() {
+    document.querySelectorAll('#kcal-presets .kcal-preset').forEach(function (b) {
+      b.classList.toggle('active', parseInt(b.getAttribute('data-kcal'), 10) === state.kcal);
+    });
+  }
+
+  function render() {
+    var wEl = document.getElementById('weight');
+    var kEl = document.getElementById('kcal');
+    wEl.value = state.weight.toFixed(1);
+    kEl.value = state.kcal;
+    document.getElementById('weight-tier').textContent = tierLabel(state.weight);
+    var rer = 70 * Math.pow(state.weight, 0.75);
+    var factor = getFactor();
+    var der = rer * factor;
+    var grams = Math.round((der / state.kcal) * 1000);
+    var meals = state.age === 'puppy' ? 3 : 2;
+    document.getElementById('factor-badge').textContent = 'DER ×' + factor.toFixed(1);
+    document.getElementById('res-grams').textContent = grams;
+    document.getElementById('res-kcal').textContent = '하루 ' + Math.round(der) + ' kcal';
+    document.getElementById('res-meals').textContent = '하루 ' + meals + '회';
+    document.getElementById('res-per-meal').textContent = Math.round(grams / meals) + 'g';
+    document.getElementById('res-treat').textContent = Math.round(der * 0.1) + ' kcal';
+    document.getElementById('rec-heading').textContent = ageLabel(state.age) + ' · ' + actLabel(state.act) + ' 맞춤 추천';
+    ['age-group', 'neuter-group', 'act-group'].forEach(function (id) {
+      var cur = id === 'age-group' ? state.age : id === 'neuter-group' ? state.neuter : state.act;
+      document.querySelectorAll('#' + id + ' .chip').forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-val') === cur);
+      });
+    });
+    syncPresets();
+    renderRecs(grams);
+  }
+
+  document.getElementById('w-minus').addEventListener('click', function () {
+    state.weight = Math.max(0.5, Math.round((state.weight - 0.5) * 10) / 10);
+    save('hk_df_weight', state.weight); render();
+  });
+  document.getElementById('w-plus').addEventListener('click', function () {
+    state.weight = Math.min(80, Math.round((state.weight + 0.5) * 10) / 10);
+    save('hk_df_weight', state.weight); render();
+  });
+  document.getElementById('weight').addEventListener('change', function (e) {
+    var v = parseFloat(e.target.value);
+    if (!isNaN(v)) { state.weight = Math.max(0.5, Math.min(80, v)); save('hk_df_weight', state.weight); }
+    render();
+  });
+  document.getElementById('k-minus').addEventListener('click', function () {
+    state.kcal = Math.max(2000, state.kcal - 100);
+    save('hk_df_kcal', state.kcal); render();
+  });
+  document.getElementById('k-plus').addEventListener('click', function () {
+    state.kcal = Math.min(5500, state.kcal + 100);
+    save('hk_df_kcal', state.kcal); render();
+  });
+  document.getElementById('kcal').addEventListener('change', function (e) {
+    var v = parseInt(e.target.value, 10);
+    if (!isNaN(v)) { state.kcal = Math.max(2000, Math.min(5500, v)); save('hk_df_kcal', state.kcal); }
+    render();
+  });
+  document.querySelectorAll('#kcal-presets .kcal-preset').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.kcal = parseInt(b.getAttribute('data-kcal'), 10);
+      save('hk_df_kcal', state.kcal); render();
+    });
+  });
+  ['age-group', 'neuter-group', 'act-group'].forEach(function (id) {
+    document.querySelectorAll('#' + id + ' .chip').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var val = b.getAttribute('data-val');
+        if (id === 'age-group') { state.age = val; save('hk_df_age', val); }
+        if (id === 'neuter-group') { state.neuter = val; save('hk_df_neuter', val); }
+        if (id === 'act-group') { state.act = val; save('hk_df_act', val); }
+        render();
+      });
+    });
+  });
+  render();
+})();
+</script>
+</body>
+</html>
