@@ -32,10 +32,14 @@
     --shadow-md: 0 6px 18px rgb(156 112 20 / .10);
   }
   * { box-sizing: border-box; }
-  html, body {
-    margin: 0; padding: 0;
+  html {
     background-color: var(--ground);
     background-image: radial-gradient(1100px 460px at 50% -160px, #FFEFB5 0%, rgb(255 239 181 / 0) 100%);
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+  }
+  html, body {
+    margin: 0; padding: 0;
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
     word-break: keep-all; overflow-wrap: break-word;
