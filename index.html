@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#FFFBF0">
 <title>하루키트 (harukit) — 생활·반려 계산기 &amp; 비교 도구 모음</title>
 <meta name="description" content="강아지 하루 사료량 계산기부터 반려동물·생활·살림·셀러를 위한 무료 웹 계산기와 비교 도구를 한곳에 모은 하루키트(harukit)입니다.">
 <meta property="og:title" content="하루키트 (harukit) — 생활·반려 계산기 모음">
@@ -10,37 +11,32 @@
 <meta property="og:type" content="website">
 <style>
   :root {
-    --ground: #F6F7F9;
+    --ground: #FFFBF0;
     --card: #FFFFFF;
-    --fill: #F1F3F5;
-    --line: #E5E7EB;
-    --text: #111214;
-    --quiet: #5F6672;
-    --faint: #8E95A0;
-    --key: #111214;
-    --on-key: #FFFFFF;
-    --green: #15803D;
-    --green-soft: rgb(21 128 61 / .10);
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --ground: #101114;
-      --card: #1B1D22;
-      --fill: rgb(255 255 255 / .08);
-      --line: rgb(255 255 255 / .09);
-      --text: #F4F5F7;
-      --quiet: #B0B5C0;
-      --faint: #7E8490;
-      --key: #F4F5F7;
-      --on-key: #111214;
-      --green: #4ADE80;
-      --green-soft: rgb(74 222 128 / .14);
-    }
+    --fill: #FFF6DC;
+    --fill-soft: #FFFBF1;
+    --line: #EFE5CE;
+    --line-strong: #E4D3AB;
+    --text: #2F2418;
+    --quiet: #6E5C46;
+    --faint: #837057;
+    --key: #F5B727;
+    --key-hi: #FFCA47;
+    --key-deep: #D9950B;
+    --key-ink: #8A5A00;
+    --on-key: #2F2418;
+    --butter: #FFF3C9;
+    --good: #3E7C3B;
+    --good-soft: #EEF6E3;
+    --shadow-sm: 0 2px 8px rgb(156 112 20 / .07);
+    --shadow-md: 0 6px 18px rgb(156 112 20 / .10);
   }
   * { box-sizing: border-box; }
   html, body {
     margin: 0; padding: 0;
-    background: var(--ground); color: var(--text);
+    background-color: var(--ground);
+    background-image: radial-gradient(1100px 460px at 50% -160px, #FFEFB5 0%, rgb(255 239 181 / 0) 100%);
+    color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
     word-break: keep-all; overflow-wrap: break-word;
     -webkit-tap-highlight-color: transparent;
@@ -59,20 +55,30 @@
     text-decoration: none; color: inherit;
   }
   .logo-mark {
-    width: 36px; height: 36px; border-radius: 10px;
-    background: var(--key); color: var(--on-key);
+    width: 38px; height: 38px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--key-hi) 0%, var(--key) 58%, #E9A41A 100%);
+    color: var(--on-key);
     display: flex; align-items: center; justify-content: center;
-    font-weight: 800; font-size: 16px; letter-spacing: -0.04em;
+    font-weight: 900; font-size: 16px; letter-spacing: -0.04em;
     flex-shrink: 0;
+    box-shadow: 0 2px 0 var(--key-deep), 0 6px 12px rgb(217 149 11 / .26);
   }
   .logo-text strong { display: block; font-size: 18px; letter-spacing: -0.02em; line-height: 1.15; }
   .logo-text span { display: block; font-size: 12px; color: var(--quiet); }
   .hero {
-    background: var(--card);
+    position: relative; overflow: hidden;
+    background: radial-gradient(420px 200px at 100% 0%, var(--butter) 0%, rgb(255 243 201 / 0) 70%), var(--card);
     border: 1px solid var(--line);
-    border-radius: 18px;
-    padding: 22px 20px;
-    margin-bottom: 18px;
+    border-radius: 20px;
+    padding: 24px 22px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-md);
+  }
+  .hero::after {
+    content: "🐾";
+    position: absolute; right: 16px; top: 12px;
+    font-size: 44px; line-height: 1; opacity: .22; transform: rotate(14deg);
+    pointer-events: none;
   }
   .hero h1 {
     margin: 0 0 8px;
@@ -92,15 +98,23 @@
     font-family: inherit; font-size: 13px; font-weight: 600;
     padding: 9px 15px; border-radius: 999px;
     white-space: nowrap; cursor: pointer; min-height: 38px;
-    transition: background 120ms ease-out, color 120ms ease-out;
+    transition: background 120ms ease-out, color 120ms ease-out, border-color 120ms ease-out, box-shadow 120ms ease-out;
   }
+  .cat-pill:hover { border-color: var(--line-strong); color: var(--text); }
   .cat-pill.active {
-    background: var(--key); color: var(--on-key); border-color: var(--key);
+    background: var(--key); color: var(--on-key); border-color: var(--key-deep);
+    font-weight: 800;
+    box-shadow: 0 2px 0 var(--key-deep), 0 5px 12px rgb(217 149 11 / .24);
   }
-  .cat-section { margin-bottom: 20px; }
+  .cat-section { margin-bottom: 22px; }
   .cat-section[hidden] { display: none; }
   .cat-heading {
-    margin: 0 0 10px; font-size: 13px; font-weight: 700; color: var(--quiet);
+    margin: 0 0 10px; font-size: 13px; font-weight: 800; color: var(--key-ink);
+    display: flex; align-items: center; gap: 7px;
+  }
+  .cat-heading::before {
+    content: ""; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--key); flex-shrink: 0;
   }
   .tool-list {
     display: grid; grid-template-columns: 1fr; gap: 10px;
@@ -111,14 +125,15 @@
   .tool-card {
     display: flex; align-items: flex-start; gap: 14px;
     background: var(--card); border: 1px solid var(--line);
-    border-radius: 16px; padding: 16px;
+    border-radius: 18px; padding: 16px;
+    box-shadow: var(--shadow-sm);
     text-decoration: none; color: inherit;
-    transition: transform 120ms ease-out, border-color 120ms ease-out;
+    transition: transform 120ms ease-out, border-color 120ms ease-out, box-shadow 120ms ease-out;
   }
-  a.tool-card:hover { border-color: var(--faint); transform: translateY(-1px); }
+  a.tool-card:hover { border-color: var(--key); box-shadow: var(--shadow-md); transform: translateY(-1px); }
   .tool-icon {
-    width: 44px; height: 44px; border-radius: 12px;
-    background: var(--fill);
+    width: 46px; height: 46px; border-radius: 14px;
+    background: var(--butter);
     display: flex; align-items: center; justify-content: center;
     font-size: 21px; flex-shrink: 0;
   }
@@ -129,10 +144,10 @@
     margin-bottom: 4px;
   }
   .pill {
-    font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 999px;
+    font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; letter-spacing: -0.01em;
   }
-  .pill.live { background: var(--green-soft); color: var(--green); }
-  .pill.soon { background: var(--fill); color: var(--quiet); }
+  .pill.live { background: var(--butter); color: var(--key-ink); border: 1px solid #F0D488; }
+  .pill.soon { background: #F6F0E2; color: var(--quiet); }
   .tool-desc { font-size: 13px; color: var(--quiet); line-height: 1.45; }
   footer {
     margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--line);
