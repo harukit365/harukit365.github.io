@@ -356,9 +356,6 @@
 <script>
 (function () {
   var LINKS = {
-    puppyFeed: 'https://link.coupang.com/a/jM516jo232',
-    adultFeed: 'https://link.coupang.com/a/jM54eZDmw0',
-    seniorFeed: 'https://link.coupang.com/a/jM56mHCjDM',
     scale: 'https://link.coupang.com/a/jM58jnrHW0',
     feeder: 'https://link.coupang.com/a/jM6atYXPm8'
   };
@@ -393,12 +390,7 @@
   function actLabel(a) { return a === 'low' ? '적은 활동' : a === 'high' ? '많은 활동' : '보통 활동'; }
 
   function renderRecs(grams) {
-    var tier = tierLabel(state.weight);
-    var feedUrl = state.age === 'puppy' ? LINKS.puppyFeed : state.age === 'senior' ? LINKS.seniorFeed : LINKS.adultFeed;
-    var feedTitle = state.age === 'puppy' ? '퍼피 성장기 ' + tier + ' 사료' : state.age === 'senior' ? '노령견 관절·저칼로리 사료' : '성견 ' + tier + ' 맞춤 사료';
-    var feedDesc = state.age === 'puppy' ? '고단백·소화 잘되는 소립자 퍼피 사료' : state.age === 'senior' ? '7세 이상 ' + tier + ' 맞춤 시니어 사료' : '연령·체중에 맞는 저자극 건사료 보기';
     var items = [
-      { icon: '🥣', title: feedTitle, desc: feedDesc, url: feedUrl },
       { icon: '⚖️', title: '1g 단위 사료 디지털 저울', desc: '하루 ' + grams + 'g 정확하게 계량하기', url: LINKS.scale },
       { icon: '⏰', title: '정량 자동 급식기', desc: '외출할 때도 규칙적으로 나눠 급여', url: LINKS.feeder }
     ];
