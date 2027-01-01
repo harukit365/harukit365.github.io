@@ -7,9 +7,9 @@
 <meta name="google-site-verification" content="bYOZzs3-cuBEVfHMtJ95XGID7AuRIt6Fzxn8CJ_epi4" />
 <meta name="naver-site-verification" content="535926dff90f52665031a9ddb91c521cfd5ccd1c" />
 <title>하루키트 (harukit) — 생활·반려 계산기 &amp; 비교 도구 모음</title>
-<meta name="description" content="강아지 하루 사료량 계산기부터 반려동물·생활·살림·셀러를 위한 무료 웹 계산기와 비교 도구를 한곳에 모은 하루키트(harukit)입니다.">
+<meta name="description" content="강아지 하루 사료량 계산기와 전기요금 누진제 계산기 등 일상에서 자주 쓰는 계산을 무료로 제공하는 하루키트(harukit)입니다. 회원가입·설치 없이 바로 계산하세요.">
 <meta property="og:title" content="하루키트 (harukit) — 생활·반려 계산기 모음">
-<meta property="og:description" content="반려동물·생활·살림·셀러를 위한 가볍고 정확한 무료 계산기·비교 도구 모음.">
+<meta property="og:description" content="강아지 사료량, 전기요금 누진제 등 일상에 필요한 무료 계산기 모음.">
 <meta property="og:type" content="website">
 <style>
   :root {
@@ -137,6 +137,7 @@
     transition: transform 120ms ease-out, border-color 120ms ease-out, box-shadow 120ms ease-out;
   }
   a.tool-card:hover { border-color: var(--key); box-shadow: var(--shadow-md); transform: translateY(-1px); }
+  .tool-card[hidden] { display: none; }
   .tool-icon {
     width: 46px; height: 46px; border-radius: 14px;
     background: var(--butter);
@@ -155,8 +156,24 @@
   .pill.live { background: var(--butter); color: var(--key-ink); border: 1px solid #F0D488; }
   .pill.soon { background: #F6F0E2; color: var(--quiet); }
   .tool-desc { font-size: 13px; color: var(--quiet); line-height: 1.45; }
+  .intro {
+    margin-top: 26px;
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 20px; padding: 20px 20px 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .intro h2 {
+    margin: 0 0 10px; font-size: 16px; font-weight: 800; letter-spacing: -0.015em;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .intro h2::before {
+    content: ""; width: 5px; height: 15px; border-radius: 3px;
+    background: linear-gradient(180deg, var(--key-hi), var(--key)); flex-shrink: 0;
+  }
+  .intro p { margin: 0 0 6px; font-size: 13.5px; color: var(--quiet); line-height: 1.65; }
+  .intro p:last-child { margin-bottom: 0; }
   footer {
-    margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--line);
+    margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line);
     font-size: 12px; color: var(--faint); line-height: 1.6;
   }
 </style>
@@ -174,15 +191,14 @@
   </header>
 
   <section class="hero">
-    <h1>일상에서 바로 쓰는 가벼운 계산기 모음</h1>
-    <p>회원가입이나 앱 설치 없이 바로 계산하고 비교해 보세요. 반려동물 케어부터 살림·전기세, 셀러 마진 계산까지 하나씩 채워 갑니다.</p>
+    <h1>일상에서 바로 쓰는 무료 생활 계산기</h1>
+    <p>회원가입이나 앱 설치 없이 브라우저에서 바로 계산하세요. 강아지 하루 사료량 계산기, 전기요금 누진제 계산기를 무료로 제공합니다.</p>
   </section>
 
   <div class="cat-bar" id="cat-bar" role="tablist" aria-label="주제 카테고리">
-    <button type="button" class="cat-pill active" data-cat="all">전체 (5)</button>
-    <button type="button" class="cat-pill" data-cat="pet">반려동물 (3)</button>
+    <button type="button" class="cat-pill active" data-cat="all">전체 (2)</button>
+    <button type="button" class="cat-pill" data-cat="pet">반려동물 (1)</button>
     <button type="button" class="cat-pill" data-cat="living">생활·살림 (1)</button>
-    <button type="button" class="cat-pill" data-cat="seller">셀러·부업 (1)</button>
   </div>
 
   <div class="cat-section" data-cat-section="pet">
@@ -195,14 +211,14 @@
           <div class="tool-desc">체중·나이·중성화·활동량·사료 칼로리 기준 하루 권장 급여량(g)과 간식 상한 계산</div>
         </div>
       </a>
-      <div class="tool-card" aria-disabled="true">
+      <div class="tool-card" aria-disabled="true" hidden>
         <div class="tool-icon">🐾</div>
         <div class="tool-meta">
           <div class="tool-title">강아지·고양이 나이 환산기 <span class="pill soon">준비 중</span></div>
           <div class="tool-desc">사람 나이 환산과 연령별 건강·영양 체크리스트</div>
         </div>
       </div>
-      <div class="tool-card" aria-disabled="true">
+      <div class="tool-card" aria-disabled="true" hidden>
         <div class="tool-icon">💧</div>
         <div class="tool-meta">
           <div class="tool-title">반려동물 하루 물 권장량 계산기 <span class="pill soon">준비 중</span></div>
@@ -215,7 +231,14 @@
   <div class="cat-section" data-cat-section="living">
     <h2 class="cat-heading">생활·살림</h2>
     <div class="tool-list">
-      <div class="tool-card" aria-disabled="true">
+      <a class="tool-card" href="./tools/electricity-bill-calculator/">
+        <div class="tool-icon">⚡</div>
+        <div class="tool-meta">
+          <div class="tool-title">전기요금 누진제 계산기 <span class="pill live">사용 가능</span></div>
+          <div class="tool-desc">한 달 사용량(kWh)으로 누진 3단계 예상 전기요금과 절약 금액 계산</div>
+        </div>
+      </a>
+      <div class="tool-card" aria-disabled="true" hidden>
         <div class="tool-icon">⚡</div>
         <div class="tool-meta">
           <div class="tool-title">빨래·난방·제습 전기세 계산기 <span class="pill soon">준비 중</span></div>
@@ -225,10 +248,10 @@
     </div>
   </div>
 
-  <div class="cat-section" data-cat-section="seller">
+  <div class="cat-section" hidden>
     <h2 class="cat-heading">셀러·부업</h2>
     <div class="tool-list">
-      <div class="tool-card" aria-disabled="true">
+      <div class="tool-card" aria-disabled="true" hidden>
         <div class="tool-icon">💰</div>
         <div class="tool-meta">
           <div class="tool-title">쿠팡·스마트스토어 마진 계산기 <span class="pill soon">준비 중</span></div>
@@ -237,6 +260,14 @@
       </div>
     </div>
   </div>
+
+  <section class="intro" aria-labelledby="intro-title">
+    <h2 id="intro-title">하루키트 소개</h2>
+    <p>하루키트는 일상에서 자주 쓰는 계산을 무료로 제공하는 웹 도구 모음입니다.</p>
+    <p>지금은 강아지 하루 사료량 계산기와 전기요금 누진제 계산기를 제공합니다.</p>
+    <p>모든 계산은 설치 없이 브라우저에서 바로 되고, 입력한 값은 기기에만 저장됩니다.</p>
+    <p>계산 기준(공식·요금표)과 기준일은 각 도구 페이지에 적어 두었습니다.</p>
+  </section>
 
   <footer>
     © 2026 harukit (하루키트). 일부 추천 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.
